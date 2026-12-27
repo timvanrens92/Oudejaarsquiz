@@ -1015,7 +1015,7 @@ function renderHost(){
       ${an?`<div class="autonext"><p style="margin:0"><b>Skip nu naar het volgende nummer.</b> De volgende muziekvraag start over <b data-auto>${Math.max(0,Math.ceil((an.at-Date.now())/1000))}</b> seconden.</p><div class="row"><button class="btn sm ghost" data-act="pauseauto">Automatisch starten uitzetten</button></div></div>`:''}
       <div class="row"><button class="btn ghost sm" data-act="lobby">Wachtscherm</button><button class="btn ghost sm" data-act="end">Eindstand nu tonen</button></div>`;
   }else if(st.phase==='end'){
-    now=`<p style="margin:0">De eindstand van de quiz staat op alle telefoons. Daarna volgt het avondklassement.</p>`;
+    now=`<p style="margin:0">De eindstand van de quiz staat op alle telefoons.</p>`;
   }else if(typeof escHost==='function'&&ESC_PHASES.includes(st.phase)){now=escHost();}
   let rounds='',last='';
   const started=st.phase!=='lobby'||(st.done||[]).length>0;
