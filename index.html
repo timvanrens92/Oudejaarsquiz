@@ -229,7 +229,10 @@ body.playing .wrap{gap:12px}
 .lapside .team.lead{border-color:var(--gold-hi);background:rgba(232,189,92,.16)}
 .lapside .team .av{--s:32px!important}
 .lapside .team .rank{width:20px}
-.lapside .team .jt.big{min-width:18px;height:20px;font-size:11px;margin:0}
+.lapside .team .jt.big{min-width:26px;height:26px;font-size:15px;margin:0 3px}
+.lapside .team .jt.now.big{min-width:34px;font-size:19px}
+.lapside.many .team .jt.big{min-width:20px;height:22px;font-size:13px;margin:0}
+.lapside.many .team .jt.now.big{min-width:26px;font-size:16px}
 .lapside .team .minus{font-family:var(--display);color:var(--red);font-size:16px}
 .lapside .team .in{color:var(--green);font-family:var(--body);font-size:16px}
 .lapside.full .av{--s:22px!important}
@@ -245,7 +248,7 @@ body.playing .wrap{gap:12px}
 .clipbox{position:relative;align-self:center;width:min(100%,calc((100vh - 210px)*16/9));min-width:min(100%,320px);aspect-ratio:16/9;background:#000;border:1px solid var(--gold);border-radius:4px;overflow:hidden}
 .clipbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .abtools{display:flex;gap:8px;margin-left:auto}
-.nywish{margin:14px 0 0;text-align:center;display:flex;flex-direction:column;gap:4px}
+.nywish{margin:8px 0 0;text-align:center;display:flex;flex-direction:column;gap:4px}
 .nywish b{font-family:var(--display);font-weight:700;font-size:clamp(28px,8vw,44px);line-height:1.1;background:var(--goldfill);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nywish span{font-family:var(--script);font-size:clamp(30px,9vw,48px);line-height:1.1;color:var(--gold-hi)}
 .endhero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
@@ -260,6 +263,13 @@ body.playing .wrap{gap:12px}
 .fxpick{display:flex;flex-direction:column;gap:8px;align-items:center;width:100%}
 @media (prefers-reduced-motion:reduce){.av.party::before{animation:none}}
 .mult{display:inline-block;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.12em;padding:4px 10px;border-radius:999px;background:var(--goldfill);color:var(--ink);box-shadow:0 0 16px rgba(255,200,90,.45);align-self:center}
+.worth{display:inline-flex;align-items:center;gap:10px;padding:5px 14px 5px 6px;border-radius:999px;border:1px solid var(--gold-hi);background:rgba(232,189,92,.16);font-family:var(--body);font-weight:500;font-size:16px;line-height:1.2;color:var(--fg);box-shadow:0 0 18px rgba(255,200,90,.35);align-self:center}
+.worth b{padding:4px 10px;border-radius:999px;background:var(--goldfill);color:var(--ink);font-family:var(--display);font-weight:700;font-size:20px;line-height:1.1;flex:none}
+.worth.hot{border-color:var(--magenta);background:rgba(255,78,240,.16);animation:jkpulse 1.6s ease-in-out infinite}
+.worth.low{padding:5px 12px;border-color:var(--line);background:none;box-shadow:none;font-size:14px;color:var(--dim)}
+.nextup{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:8px 12px;border:1px dashed var(--gold-hi);border-radius:4px;font-family:var(--read);font-size:18px}
+.tut p,.tut ul{margin:0;font-size:18px;line-height:1.45}.tut ul{padding-left:22px;display:grid;gap:8px}.tut .linkbtn{align-self:center;padding:8px}
+@media (prefers-reduced-motion:reduce){.worth.hot{animation:none}}
 .tapnote{margin:0;font-family:var(--read);font-weight:700;font-size:22px;color:var(--yellow)}
 .shot.tapping img{cursor:crosshair;outline:3px dashed var(--yellow);outline-offset:4px;border-radius:50%}
 .linkbtn{background:none;border:0;color:var(--gold-hi);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
@@ -326,12 +336,14 @@ body.hostbar .wrap{padding-bottom:130px}
 .jkline.bonus{color:var(--green)}
 body.hostcompact .masthead .script,body.hostcompact .masthead .date{display:none}
 body.hostcompact .masthead h1{font-size:clamp(22px,3vw,34px)}
-.jt{display:inline-grid;place-items:center;min-width:16px;height:18px;padding:0 3px;margin-right:5px;border-radius:3px;font-family:var(--display);font-weight:700;font-size:10px;line-height:1;vertical-align:1px;flex:none}
-.jt.big{min-width:24px;height:26px;font-size:14px;margin:0 2px 0 8px}
+.jt{display:inline-grid;place-items:center;min-width:18px;height:19px;padding:0 3px;margin-right:5px;border-radius:4px;font-family:var(--display);font-weight:700;font-size:12px;line-height:1;vertical-align:1px;flex:none}
+.jt.big{min-width:28px;height:28px;font-size:16px;margin:0 2px 0 8px}
 .jt.have{background:linear-gradient(135deg,#ff4ef0,#ffe41f 55%,#36e6ff);color:var(--ink);transform:rotate(-6deg);box-shadow:0 0 8px rgba(255,78,240,.45)}
-.jt.now{background:var(--goldfill);color:var(--ink);box-shadow:0 0 12px rgba(255,200,90,.8);animation:jkpulse 1.2s ease-in-out infinite}
-.jt.used{background:transparent;color:var(--dim);border:1px solid var(--dim);opacity:.55;text-decoration:line-through}
-.jlegend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--dim);align-items:center}
+.jt.now{background:#ffe41f;color:#000;font-family:var(--body);font-weight:700;box-shadow:0 0 0 2px #fff,0 0 16px rgba(255,228,31,.9);animation:jkpulse 1.2s ease-in-out infinite}
+.jt.now.big{min-width:36px;font-size:20px}
+.jt.used{background:linear-gradient(to top right,transparent 43%,#ff3a3a 44%,#ff3a3a 56%,transparent 57%),#5b5b66;color:#fff}
+.jlegend{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:17px;color:var(--fg);align-items:center}
+.jlegend>span{display:inline-flex;align-items:center;gap:8px}.jlegend .jt{margin:0}
 
 .eschead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .glitch{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700;font-size:clamp(16px,4.6vw,24px);letter-spacing:.06em;color:var(--green);text-shadow:2px 0 var(--magenta),-2px 0 var(--cyan);animation:glitch 2.4s steps(1) infinite}
@@ -765,6 +777,7 @@ function render(){
   const me=S.players[S.uid];
   if(!me||S.editing){renderJoin(me);return;}
   if(!me.photo||S.retake){renderSelfie(me);return;}
+  if(tutOpen()){fx(false);renderTut();return;}
   app.innerHTML=renderPublic(false);
   fx(S.state.phase==='end');
 }
@@ -808,7 +821,7 @@ function personal(st){
 }
 const nl=n=>Number(n||0).toLocaleString('nl-NL');
 const jokerOn=(st,id)=>!!(st&&st.q&&st.jokers?.[id]&&st.jokers[id].seq===st.seq);
-const jokerEligible=st=>!!(st&&st.q&&!st.q.test&&!st.q.task&&(st.q.mult||1)===1);
+const jokerEligible=st=>!!(st&&st.q&&!st.q.test&&!st.q.task&&st.q.type!=='bet'&&(st.q.mult||1)===1);
 function jokerTag(id,big){
   const st=S.state;if(!st||(typeof ESC_PHASES!=='undefined'&&ESC_PHASES.includes(st.phase)))return '';const j=st.jokers?.[id];
   if(j&&j.seq===st.seq&&['open','reveal'].includes(st.phase))return `<span class="jt now${big?' big':''}" title="Joker nu ingezet">×3</span>`;
@@ -1007,6 +1020,27 @@ document.addEventListener('click',async ev=>{
   if(S.tap.length>=2){S.face=faceFrom(S.tap[0],S.tap[1]);S.tap=null;S.detect='tap';await recompose();}
   else{S.tapPreview=tapPreview();render();}
 });
+/* korte uitleg na naam en selfie; verdwijnt vanzelf als de quiz begint, zodat niemand een vraag mist */
+const tutKey=()=>'okq-uitleg-'+S.uid;
+function tutSeen(){try{return !!localStorage.getItem(tutKey());}catch(e){return !!S.tutDone;}}
+function tutOpen(){
+  const st=S.state;if(S.tutDone||!['lobby','reveal'].includes(st.phase))return false;
+  const k=st.phase+st.seq;if(S.tutAt===k)return true;
+  if(S.tutAt||tutSeen())return false;
+  S.tutAt=k;S.tutStep=0;S.tutTry=false;return true;
+}
+function tutClose(){S.tutDone=true;try{localStorage.setItem(tutKey(),'1');}catch(e){}render();}
+function renderTut(){
+  const n=S.tutStep||0;
+  const body=[
+    `<h2>Zo win je punten</h2><p>Kies het goede antwoord. <b>Hoe sneller, hoe meer punten.</b></p>
+     <p>Zie je een gouden balk? Dan is er meer te winnen:</p><span class="worth"><b>×3</b><span>Meer te winnen: tot 3.000 punten</span></span><p>De finale telt zelfs <b>×5</b>.</p>`,
+    `<h2>Je hebt één joker</h2><p>Daarmee telt een vraag voor jou <b>drie keer</b>. Weet je het antwoord zeker? Tik dan eerst op je joker en daarna op je antwoord.</p>
+     ${S.tutTry?'<div class="joker on"><span class="jk">×3</span><span><b>Goed zo!</b> Zo zet je hem in. Dit was oefenen: je hebt je joker nog.</span></div>':'<p class="muted" style="font-size:14px">Probeer maar, dit is oefenen:</p><button class="joker go" data-act="tuttry"><span class="jk">×3</span><span><b>Zet je joker in</b><small>Tik hier om te oefenen</small></span></button>'}`,
+    `<h2>Wanneer zet je hem in?</h2><ul><li>Alleen in <b>ronde 1 en 2</b>. Daarna kan het niet meer.</li><li>Eén keer per spel.</li><li>Altijd <b>vóór</b> je antwoord.</li><li>Fout antwoord? Dan krijg je 0 punten en is je joker op.</li></ul>`][n];
+  app.innerHTML=`<div class="panel tut"><span class="label">Korte uitleg · ${n+1} van 3</span>${body}
+    <button class="btn" data-act="tutnext">${n<2?'Verder':'Ik snap het'}</button>${n<2?'<button class="linkbtn" data-act="tutskip">Overslaan</button>':''}</div>`;
+}
 function renderJoin(me){
   app.innerHTML=`<form class="panel" id="joinform">
     <h2>${me?'Naam wijzigen':'Welkom bij de quiz'}</h2>
@@ -1024,16 +1058,16 @@ function renderPublic(tv){
   if(st.phase==='lobby'){
     const me=S.players[S.uid];
     h=`${tv?`<div class="tv-lobby">${qrBlock(true)}${lap&&(st.done||[]).length?standSide(false):`<div class="stack"><h3>${playerIds().length?`Er doen ${playerIds().length} spelers mee`:'Nog niemand binnen'}</h3><div class="crowd">${playerIds().map((id,i)=>`<span class="crowd-i" style="--d:${(i%5)*.3}s">${avatar(id,84,'party')}<small>${esc(pname(id))}</small></span>`).join('')}</div></div>`}</div>`:`<div class="panel"><span class="label">Je speelt mee als</span><div class="row" style="padding-top:26px">${avatar(S.uid,72,'party')}<p class="mine">${esc(me?.name)}</p></div>
-      <p style="margin:0">Hoe sneller je het goede antwoord kiest, hoe meer punten. Elke ronde is meer waard, en de finale telt ×5. Je hebt ook <b>één joker</b>: zet hem in tijdens een vraag uit een ronde zonder extra punten, dan telt die vraag voor jou drie keer. Sta je achter? Dan krijg je een inhaalbonus tot +25%.</p>
-      <div class="row"><button class="btn ghost sm" data-act="edit">Naam wijzigen</button><button class="btn ghost sm" data-act="retake">Nieuwe selfie</button></div></div>`}
-      ${tv?'':`<h3>Wie doen er mee</h3>${scoreboard(false)}`}<div class="jlegend"><span><span class="jt have">J</span>joker nog beschikbaar</span><span><span class="jt now">×3</span>nu ingezet</span><span><span class="jt used">J</span>al gebruikt</span></div>`;
+      <p style="margin:0">Hoe sneller je het goede antwoord kiest, hoe meer punten. Elke ronde is meer waard, en de finale telt ×5. Je hebt ook <b>één joker</b>: zet hem in tijdens een vraag uit ronde 1 of 2, dan telt die vraag voor jou drie keer. Sta je achter? Dan krijg je een inhaalbonus tot +25%.</p>
+      <div class="row"><button class="btn ghost sm" data-act="edit">Naam wijzigen</button><button class="btn ghost sm" data-act="retake">Nieuwe selfie</button><button class="btn ghost sm" data-act="tutagain">Uitleg joker</button></div></div>`}
+      ${tv?'':`<h3>Wie doen er mee</h3>${scoreboard(false)}`}<div class="jlegend"><span><span class="jt have big">J</span>Joker nog beschikbaar</span><span><span class="jt now big">×3</span>Joker nu ingezet</span><span><span class="jt used big">J</span>Joker al gebruikt</span></div>`;
   }else if(st.phase==='clip'){
-    h=`<div class="stack"><div class="row" style="gap:10px"><span class="round">${esc(q.round)}</span>${multBadge(q.mult)}</div><p class="q-text">Kijk naar het filmpje op de laptop.</p><p class="notice">Let goed op, daarna komt de vraag.</p></div>`;
+    h=`<div class="stack"><div class="row" style="gap:10px"><span class="round">${esc(q.round)}</span>${worth(q)}</div><p class="q-text">Kijk naar het filmpje op de laptop.</p><p class="notice">Let goed op, daarna komt de vraag.</p></div>`;
   }else if(st.phase==='open'){
     const mine=tv?null:(answeredMine()?S.myAns.c:null);
     const rem=tv?remainingHost():remainingPlayer();
     const pz=st.paused;const closed=!!pz||(!tv&&(mine!==null||rem<=0));
-    h=`<div class="stack"><div class="row" style="gap:10px"><span class="round">${esc(q.round)}</span>${multBadge(q.mult)}</div>
+    h=`<div class="stack"><div class="row" style="gap:10px"><span class="round">${esc(q.round)}</span>${worth(q)}</div>
       ${pz?`<div class="pausebox"><span class="label">Spel gepauzeerd</span>${pz.resumeAt?`<p>Iedereen is terug. We gaan verder over <b data-resume>${Math.max(1,Math.ceil((pz.resumeAt-Date.now()-(S.owner?0:-(NET.offset||0)))/1000))}</b>…</p>`:`<p>${pz.manual?'De spelleider heeft het spel even gepauzeerd':'Wachten op '+(pz.who.map(id=>esc(pname(id))).join(', ')||'een speler')}. De tijd staat stil.</p><div class="row" style="justify-content:center">${pz.who.map(id=>avatar(id,46,'sleep')).join('')}</div>${lap?ignoreBtn():''}`}</div>`:lap?holdBox():''}
       <p class="q-text">${esc(q.text)}</p>
       <div class="timer-row"><span>${q.type==='music'?'Luister goed':'Tijd'}</span><b data-timer="${tv?'host':'player'}">${Math.max(0,Math.ceil(rem))}</b></div>
@@ -1051,7 +1085,7 @@ function renderPublic(tv){
       ${!lap&&Object.keys(g).length?`<h3>Punten bij deze opdracht</h3>${scoreboard(true)}`:''}</div>`;
   }else if(st.phase==='reveal'){
     const rv=st.reveal||{};const my=tv?null:rv.answers?.[S.uid];const myGain=tv?0:(rv.gain?.[S.uid]||0);
-    h=`<div class="stack">${!tv&&q&&!q.test?resultCard(st,q.task?(myGain>0?'task':'none'):(myGain>0?'ok':my?'bad':'none'),myGain):''}<span class="round">${esc(q?.round)}</span><p class="q-text">${esc(q?.text)}</p>
+    h=`<div class="stack">${!tv&&q&&!q.test?resultCard(st,q.task?(myGain>0?'task':'none'):(myGain>0?'ok':my?'bad':'none'),myGain):''}${nextUp(rv.next)}<span class="round">${esc(q?.round)}</span><p class="q-text">${esc(q?.text)}</p>
       ${q&&!q.task?`<div class="opts">${q.options.map((o,i)=>`<button class="opt ${i===rv.correct?'right':'dimmed'}" disabled><span class="k">${KEYLBL[i]}</span>${esc(o)}</button>`).join('')}</div>`:''}
       ${!tv&&q?.test?`<p class="mine">${my&&my.c===rv.correct?'Goed! Je snapt hoe het werkt.':(my?'Fout, maar dit was oefenen.':'Geen antwoord gegeven.')} <span class="muted" style="font-size:18px">Oefenvraag, telt niet mee.</span></p>`:''}
       <div class="faces">${q&&!q.task&&commentary(st)?`<div class="commentator"><span class="label">De commentator</span><p>${esc(commentary(st))}</p></div>`:''}
@@ -1129,7 +1163,7 @@ function renderClip(){
   const st=S.state;const old=$('#clip');
   /* speler laten staan als het scherm ververst, anders begint het filmpje opnieuw */
   if(old&&+old.dataset.seq===st.seq){app.querySelector('.lapside').outerHTML=standSide(true);app.querySelector('.actionbar').outerHTML=actionBar();return;}
-  app.innerHTML=`<div class="lap"><section class="lapmain"><div class="row" style="gap:10px"><span class="round">${esc(st.q.round)}</span>${multBadge(st.q.mult)}<span class="muted">Let goed op, daarna komt de vraag.</span></div><div class="clipbox" id="clip" data-seq="${st.seq}"></div><p class="notice" id="cliphint" hidden>Start het filmpje niet? Klik er één keer op, of ga door naar de vraag.</p></section>${standSide(true)}</div>${actionBar()}`;
+  app.innerHTML=`<div class="lap"><section class="lapmain"><div class="row" style="gap:10px"><span class="round">${esc(st.q.round)}</span>${worth(st.q)}<span class="muted">Let goed op, daarna komt de vraag.</span></div><div class="clipbox" id="clip" data-seq="${st.seq}"></div><p class="notice" id="cliphint" hidden>Start het filmpje niet? Klik er één keer op, of ga door naar de vraag.</p></section>${standSide(true)}</div>${actionBar()}`;
   startClip();
 }
 function renderLaptop(){
@@ -1211,6 +1245,18 @@ function renderHost(){
 }
 function spotify(it,sm){return it.song?`<a class="btn ${sm?'sm':''} spot" href="https://open.spotify.com/search/${encodeURIComponent(it.song)}" target="_blank" rel="noopener">Open in Spotify</a>`:'';}
 const multTxt=m=>'×'+String(m||1).replace('.',',');
+/* wat is er bij deze vraag te winnen? Zwaardere vragen krijgen een opvallende gouden balk */
+function worth(q){
+  if(!q||q.test||q.task)return multBadge(q?.mult);
+  if(q.type==='bet')return '<span class="worth hot"><b>±25%</b><span>Win of verlies tot een kwart van je punten</span></span>';
+  const m=q.mult||1,max=nl(1000*m);
+  if(m<=1)return `<span class="worth low">Tot ${max} punten</span>`;
+  return `<span class="worth ${m>=5?'hot':''}"><b>${multTxt(m)}</b><span>${m>=5?'Hier win je het meest':'Meer te winnen'}: tot ${max} punten</span></span>`;
+}
+function nextUp(n){
+  if(!n)return '';
+  return `<div class="nextup"><span class="label">Hierna</span><b>${esc(n.round)}</b>${worth(n)}</div>`;
+}
 function multBadge(m){return (m||1)>1?`<span class="mult">${multTxt(m)} punten</span>`:'';}
 function guardedRelease(i){if(typeof offlinePlayers==='function'&&offlinePlayers().length){toast('Wacht tot iedereen weer verbonden is, of kies Toch doorgaan.');return;}return release(i);}
 async function taskDone(){const st=S.state;if(st?.phase!=='task')return;await save({...st,phase:'reveal',reveal:{gain:st.reveal?.gain||{}},done:[...new Set([...(st.done||[]),st.idx])]});}
@@ -1302,7 +1348,9 @@ async function reveal(){
     var leader=top&&top[1]>0?top[0]:(st.leader||null);}
   const corr={...(st.corr||{})};if(!it.test)for(const id of playerIds()){if(answers[id]&&answers[id].c===it.correct)corr[id]=(corr[id]||0)+1;}
   const qcount=(st.qcount||0)+(it.test?0:1);
-  await save({...st,phase:'reveal',reveal:{correct:it.correct,answers,gain,bonus,stake,leaderChange},scores,streak,corr,qcount,leader:leader??st.leader??null,done:[...new Set([...(st.done||[]),st.idx])]});
+  /* begint er hierna een ronde waar meer te winnen is? Dan kondigen we die aan */
+  const up=S.bank.items[st.idx+1];const next=up&&up.round!==it.round&&!it.test&&((up.mult||1)>(it.mult||1)||up.type==='bet')?{round:up.round,mult:up.mult||1,type:up.type}:null;
+  await save({...st,phase:'reveal',reveal:{correct:it.correct,answers,gain,bonus,stake,leaderChange,next},scores,streak,corr,qcount,leader:leader??st.leader??null,done:[...new Set([...(st.done||[]),st.idx])]});
   S.revealing=false;
   const nx=S.bank.items[st.idx+1];
   if(it.type==='music'&&nx&&nx.type==='music'){S.autoNext={at:Date.now()+8000,idx:st.idx+1};render();}
@@ -1337,6 +1385,10 @@ document.addEventListener('click',async e=>{
     S.myAns={seq:st.seq,c:i,ms,s:sk};render();
     try{await S.db.doc('answers/'+S.uid).set({seq:st.seq,c:i,ms,s:sk});}catch(err){S.myAns=null;toast('Antwoord niet verstuurd. Tik nog een keer.');render();}
   }
+  else if(a==='tuttry'){S.tutTry=true;render();}
+  else if(a==='tutnext'){if((S.tutStep||0)<2){S.tutStep=(S.tutStep||0)+1;render();}else tutClose();}
+  else if(a==='tutskip'){tutClose();}
+  else if(a==='tutagain'){S.tutDone=false;S.tutAt=st.phase+st.seq;S.tutStep=1;S.tutTry=false;render();}
   else if(a==='stake'){if(!st||st.phase!=='open'||answeredMine())return;S.stake=S.stake||{};S.stake[st.seq]=+b.dataset.s;render();}
   else if(a==='primary'){await doPrimary();}
   else if(a==='pause'){if(typeof togglePause==='function')await togglePause();}
