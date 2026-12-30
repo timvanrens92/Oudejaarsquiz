@@ -730,7 +730,7 @@ async function presence(){const st=S.state;if(!S.owner||!st||presBusy)return;
 const helpOk=(pid,v)=>{const st=S.state;if(!st||st.phase!=='open'||st.paused||+v.seq!==st.seq||!S.players[pid]||!helpEligible(st))return false;
   const prev=S.answers[pid];return !(prev&&prev.seq===st.seq);};
 NET.onJoker=(pid,v)=>{
-  const st=S.state;if(!helpOk(pid,v)||jokerOn(st,pid)||!jokersLeft(st,pid))return;
+  const st=S.state;if(!helpOk(pid,v)||!jokerEligible(st)||jokerOn(st,pid)||!jokersLeft(st,pid))return;
   save({...st,jokers:{...(st.jokers||{}),[pid]:{seqs:[...jokerSeqs(st,pid),st.seq]}}});
 };
 /* fifty-fifty: de laptop kiest twee foute antwoorden, de telefoon kent het goede antwoord niet */
@@ -837,8 +837,9 @@ const jokerSeqs=(st,id)=>{const j=st?.jokers?.[id];return j?(j.seqs||[j.seq]):[]
 const jokersLeft=(st,id)=>Math.max(0,JOKERS-jokerSeqs(st,id).length);
 const jokerOn=(st,id)=>!!(st&&st.q&&jokerSeqs(st,id).includes(st.seq));
 const fiftyOut=(st,id)=>{const f=st?.fifty?.[id];return f&&f.seq===st.seq?f.out:null;};
-/* hulplijnen werken in ronde 1 t/m 9, niet bij oefenen, de inzetvraag, de finale (×5) en de toost */
+/* 50/50 werkt in ronde 1 t/m 9, niet bij oefenen, de inzetvraag, de finale (×5) en de toost; de joker alleen in ronde 1 t/m 7 (tot ×2,5) */
 const helpEligible=st=>!!(st&&st.q&&!st.q.test&&!st.q.task&&st.q.type!=='bet'&&(st.q.mult||1)<5);
+const jokerEligible=st=>helpEligible(st)&&(st.q.mult||1)<3;
 function jokerTag(id,big){
   const st=S.state;if(!st||(typeof ESC_PHASES!=='undefined'&&ESC_PHASES.includes(st.phase)))return '';const live=['open','reveal'].includes(st.phase),b=big?' big':'',n=jokersLeft(st,id);
   const j=live&&jokerOn(st,id)?`<span class="jt now${b}" title="Joker nu ingezet">×3</span>`:n?`<span class="jt have${b}" title="Jokers over: ${n}">J${n}</span>`:`<span class="jt used${b}" title="Jokers op">J</span>`;
@@ -856,13 +857,14 @@ function stakeBox(st,mine){
 /* beide hulplijnen staan bij elke vraag in beeld, boven de antwoorden; kan het niet, dan staat erbij waarom */
 function jokerBox(st,mine){
   if(st.q.task)return '';
-  const ok=helpEligible(st),n=jokersLeft(st,S.uid),f=st.fifty?.[S.uid],free=ok&&mine===null&&!st.paused;
+  const ok=helpEligible(st),okJ=jokerEligible(st),n=jokersLeft(st,S.uid),f=st.fifty?.[S.uid],free=ok&&mine===null&&!st.paused;
   const no=st.q.test?'Vanaf vraag 1':'Niet bij deze vraag';
+  const noJ=ok?'Kon t/m ronde 7':no,jfree=free&&okJ;
   const box=(c,k,t,s)=>`<div class="joker ${c}"><span class="jk ${k}">${k?'50':'×3'}</span><span><b>${t}</b><small>${s}</small></span></div>`;
   const btn=(act,k,t,s)=>`<button class="joker go ${k}" data-act="${act}"><span class="jk ${k}">${k?'50':'×3'}</span><span><b>${t}</b><small>${s}</small></span></button>`;
-  const a=jokerOn(st,S.uid)?box('on','','Joker aan','Telt drie keer'):!n?box('off','','Joker','Allebei op'):!ok?box('off','','Joker',no):S.jokerPending===st.seq&&free?box('','','Joker','Even geduld…'):free?btn('joker','','Joker','Nog '+n+' over'):box('off','','Joker','Nog '+n+' over');
+  const a=jokerOn(st,S.uid)?box('on','','Joker aan','Telt drie keer'):!n?box('off','','Joker','Allebei op'):!okJ?box('off','','Joker',noJ):S.jokerPending===st.seq&&free?box('','','Joker','Even geduld…'):free?btn('joker','','Joker','Nog '+n+' over'):box('off','','Joker','Nog '+n+' over');
   const b=fiftyOut(st,S.uid)?box('on','f5','50/50 aan','Twee foute weg'):f?box('off','f5','50/50','Al gebruikt'):!ok?box('off','f5','50/50',no):S.fiftyPending===st.seq&&free?box('','f5','50/50','Even geduld…'):free?btn('fifty','f5','50/50','Eén keer'):box('off','f5','50/50','Nog 1 over');
-  return `<div class="helps">${a}${b}</div>${st.q.lastHelp&&free&&((n&&!jokerOn(st,S.uid))||!f)?'<p class="muted" style="margin:0;font-size:14px">Laatste ronde voor je joker en 50/50!</p>':''}`;
+  return `<div class="helps">${a}${b}</div>${st.q.lastJoker&&jfree&&n&&!jokerOn(st,S.uid)?'<p class="muted" style="margin:0;font-size:14px">Laatste ronde voor je joker!</p>':st.q.lastHelp&&free&&!f?'<p class="muted" style="margin:0;font-size:14px">Laatste ronde voor je 50/50!</p>':''}`;
 }
 function resultCard(st,kind,gain){
   const list=ranking();const i=list.findIndex(p=>p.id===S.uid);if(i<0)return '';
@@ -1058,7 +1060,7 @@ function renderTut(){
     `<h2>Je hebt twee jokers</h2><p>Met een joker telt een vraag voor jou <b>drie keer</b>. Weet je het antwoord zeker? Tik eerst op je joker en daarna op je antwoord.</p>
      ${S.tutTry?'<div class="joker on"><span class="jk">×3</span><span><b>Goed zo!</b> Dit was oefenen: je hebt nog twee jokers.</span></div>':'<p class="muted" style="font-size:14px">Probeer maar, dit is oefenen:</p><button class="joker go" data-act="tuttry"><span class="jk">×3</span><span><b>Joker</b><small>Tik hier om te oefenen</small></span></button>'}
      <p>Fout antwoord? Dan krijg je 0 punten en is die joker op.</p>`,
-    `<h2>Eén keer 50/50</h2><div class="joker"><span class="jk f5">50</span><span>Twee foute antwoorden vallen weg, alleen op jouw telefoon.</span></div><p><b>Wanneer kan het?</b></p><ul><li>Je joker en 50/50 werken in <b>ronde 1 tot en met 9</b>.</li><li>Niet bij de inzetvraag en de finale.</li><li>Altijd <b>vóór</b> je antwoord.</li></ul>`][n];
+    `<h2>Eén keer 50/50</h2><div class="joker"><span class="jk f5">50</span><span>Twee foute antwoorden vallen weg, alleen op jouw telefoon.</span></div><p><b>Wanneer kan het?</b></p><ul><li>Je jokers werken in <b>ronde 1 tot en met 7</b>.</li><li>Je 50/50 werkt in <b>ronde 1 tot en met 9</b>.</li><li>Altijd <b>vóór</b> je antwoord.</li></ul>`][n];
   app.innerHTML=`<div class="panel tut"><span class="label">Korte uitleg · ${n+1} van 3</span>${body}
     <button class="btn" data-act="tutnext">${n<2?'Verder':'Ik snap het'}</button>${n<2?'<button class="linkbtn" data-act="tutskip">Overslaan</button>':''}</div>`;
 }
@@ -1079,7 +1081,7 @@ function renderPublic(tv){
   if(st.phase==='lobby'){
     const me=S.players[S.uid];
     h=`${tv?`<div class="tv-lobby">${qrBlock(true)}${lap&&(st.done||[]).length?standSide(false):`<div class="stack"><h3>${playerIds().length?`Er doen ${playerIds().length} spelers mee`:'Nog niemand binnen'}</h3><div class="crowd">${playerIds().map((id,i)=>`<span class="crowd-i" style="--d:${(i%5)*.3}s">${avatar(id,84,'party')}<small>${esc(pname(id))}</small></span>`).join('')}</div></div>`}</div>`:`<div class="panel"><span class="label">Je speelt mee als</span><div class="row" style="padding-top:26px">${avatar(S.uid,72,'party')}<p class="mine">${esc(me?.name)}</p></div>
-      <p style="margin:0">Hoe sneller je het goede antwoord kiest, hoe meer punten. Elke ronde is meer waard, en de finale telt ×5. Je hebt <b>twee jokers</b> (×3 punten) en <b>één 50/50</b>, voor ronde 1 tot en met 9. Sta je achter? Dan krijg je een inhaalbonus tot +25%.</p>
+      <p style="margin:0">Hoe sneller je het goede antwoord kiest, hoe meer punten. Elke ronde is meer waard, en de finale telt ×5. Je hebt <b>twee jokers</b> (×3 punten, tot en met ronde 7) en <b>één 50/50</b> (tot en met ronde 9). Sta je achter? Dan krijg je een inhaalbonus tot +25%.</p>
       <div class="row"><button class="btn ghost sm" data-act="edit">Naam wijzigen</button><button class="btn ghost sm" data-act="retake">Nieuwe selfie</button><button class="btn ghost sm" data-act="tutagain">Uitleg jokers</button></div></div>`}
       ${tv?'':`<h3>Wie doen er mee</h3>${scoreboard(false)}`}<div class="jlegend"><span><span class="jt have big">J2</span>Jokers over</span><span><span class="jt now big">×3</span>Joker nu ingezet</span><span><span class="jt used big">J</span>Jokers op</span><span><span class="jt big have5">50</span>50/50 over</span></div>`;
   }else if(st.phase==='clip'){
@@ -1345,7 +1347,9 @@ async function release(i,noClip){
   S.autoNext=null;
   const it=S.bank?.items?.[i];if(!it)return;const st=S.state;
   const q={type:it.type,round:it.round,text:it.text,options:it.options||[],limit:limitOf(it),mult:it.mult||1,task:it.type==='task',test:!!it.test,cat:it.cat||''};
-  if(helpEligible({q})&&!S.bank.items.slice(i+1).some(x=>x.round!==it.round&&helpEligible({q:{...x,task:x.type==='task'}})))q.lastHelp=true;
+  const later=f=>S.bank.items.slice(i+1).some(x=>x.round!==it.round&&f({q:{...x,task:x.type==='task'}}));
+  if(helpEligible({q})&&!later(helpEligible))q.lastHelp=true;
+  if(jokerEligible({q})&&!later(jokerEligible))q.lastJoker=true;
   S.controller=true;
   /* de vraag zelf gaat pas na het filmpje naar de telefoons */
   if(it.clip&&!noClip){await save({...st,phase:'clip',idx:i,seq:(st.seq||0)+1,q:{type:it.type,round:it.round,text:'',options:[],limit:q.limit,mult:q.mult,task:false,test:q.test,cat:''},paused:null,reveal:null});return;}
