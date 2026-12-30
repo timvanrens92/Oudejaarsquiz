@@ -194,7 +194,11 @@ body.playing .wrap{gap:12px}
   body.tv .lapmain .fastest{padding:16px 14px 12px}
   body.tv .lapmain .fastest .av{--s:min(96px,13vh)!important}
   body.tv .lapmain .winner .av{--s:min(180px,26vh)!important}
-  body.tv .lapmain .endhero{margin-block:auto}
+  body.tv .lapmain .endhero{margin-block:auto 0}
+  body.tv .lapmain .endhero .big{font-size:clamp(36px,8vh,72px);padding-top:14px}
+  body.tv .lapmain .endhero .winner{padding-top:min(60px,8vh)}
+  body.tv .lapmain .nywish b{font-size:clamp(38px,min(5vw,9.5vh),88px)}
+  body.tv .lapmain .nywish span{font-size:clamp(36px,min(4.6vw,8.5vh),80px)}
   body.tv .masthead{gap:0;padding:0}
   body.tv .masthead h1{font-size:clamp(28px,6vh,52px)}
   body.tv .masthead .script{font-size:clamp(24px,5vh,40px)}
@@ -241,6 +245,9 @@ body.playing .wrap{gap:12px}
 .clipbox{position:relative;align-self:center;width:min(100%,calc((100vh - 210px)*16/9));min-width:min(100%,320px);aspect-ratio:16/9;background:#000;border:1px solid var(--gold);border-radius:4px;overflow:hidden}
 .clipbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .abtools{display:flex;gap:8px;margin-left:auto}
+.nywish{margin:14px 0 0;text-align:center;display:flex;flex-direction:column;gap:4px}
+.nywish b{font-family:var(--display);font-weight:700;font-size:clamp(28px,8vw,44px);line-height:1.1;background:var(--goldfill);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nywish span{font-family:var(--script);font-size:clamp(30px,9vw,48px);line-height:1.1;color:var(--gold-hi)}
 .endhero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 .av.party::before{content:"";position:absolute;inset:calc(var(--s)*-.07);border-radius:50%;background:conic-gradient(from var(--ang,0deg),#fff2c6,#f0c768,#b9832a,#ff4ef0,#36e6ff,#ffe41f,#fff2c6);z-index:-1;animation:spinring 4s linear infinite;filter:drop-shadow(0 0 10px rgba(255,200,90,.6))}
 .av.party{z-index:0;isolation:isolate}
@@ -1054,7 +1061,7 @@ function renderPublic(tv){
     const list=ranking();const w=list[0];
     h=`<div class="stack"><div class="endhero"><span class="round">Eindstand</span>${w?`<div class="winner">${avatar(w.id,180,'party wobble crown')}</div>`:''}<p class="big" style="margin:0">${esc(w?.name||'')}</p>
       <p class="q-text">wint de Oudejaarsquiz met ${w?.pts||0} punten.</p></div>${lap?'':scoreboard(false)}
-      ${typeof escEndNote==='function'?escEndNote(tv):'<p class="muted">Gelukkig nieuwjaar en een knallend 2027.</p>'}</div>`;
+      ${typeof escEndNote==='function'?escEndNote(tv):'<p class="nywish"><b>Gelukkig nieuwjaar</b><span>en een knallend 2027!</span></p>'}</div>`;
   }
   return h;
 }
