@@ -48,8 +48,9 @@ td.m{font-family:var(--display);font-weight:700;color:var(--yellow);white-space:
 .chip{display:inline-block;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;padding:3px 9px;border-radius:999px;background:var(--goldfill);color:var(--ink);vertical-align:2px}
 .jt{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 4px;border-radius:4px;font-family:var(--display);font-weight:700;font-size:14px;line-height:1;flex:none}
 .jt.have{background:linear-gradient(135deg,#ff4ef0,#ffe41f 55%,#36e6ff);color:var(--ink);transform:rotate(-6deg);box-shadow:0 0 10px rgba(255,78,240,.45)}
-.jt.now{background:var(--goldfill);color:var(--ink);box-shadow:0 0 12px rgba(255,200,90,.8)}
-.jt.used{color:var(--dim);border:1px solid var(--dim);opacity:.6;text-decoration:line-through}
+.jt.have5{background:linear-gradient(135deg,#36e6ff,#7a8cff);color:#000;font-family:var(--body)}
+.jt.now{background:#ffe41f;color:#000;font-family:var(--body);font-weight:700;box-shadow:0 0 0 2px #fff,0 0 16px rgba(255,228,31,.9);font-size:18px;min-width:34px}
+.jt.used{background:linear-gradient(to top right,transparent 43%,#ff3a3a 44%,#ff3a3a 56%,transparent 57%),#5b5b66;color:#fff}
 .legend{display:flex;flex-direction:column;gap:8px}
 .legend div{display:flex;align-items:center;gap:12px}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
@@ -132,18 +133,20 @@ a{color:var(--gold-hi)}
   </section>
 
   <section class="card hi">
-    <h2><span class="n">5</span>Je joker</h2>
-    <p>Iedereen heeft <b>één joker</b>. Zet je hem in, dan <b>telt die vraag voor jou drie keer</b>.</p>
+    <h2><span class="n">5</span>Jokers en 50/50</h2>
+    <p>Iedereen heeft <b>twee jokers</b> en <b>één 50/50</b>.</p>
     <ul>
-      <li>De joker kan alleen in <b>ronde 1 en 2</b>, de rondes zonder extra punten.</li>
-      <li>Je ziet eerst de vraag, en kiest dan of je je joker inzet. Doe dat <b>vóór je antwoordt</b>.</li>
-      <li>Fout met je joker? Dan krijg je 0 punten. Je verliest dus niets, maar je joker is wel op.</li>
+      <li><b>Joker:</b> die vraag telt voor jou drie keer. Fout? Dan krijg je 0 punten en is die joker op.</li>
+      <li><b>50/50:</b> twee foute antwoorden vallen weg, alleen op jouw telefoon.</li>
+      <li>Ze werken in <b>ronde 1 tot en met 9</b>, niet bij de inzetvraag en de finale.</li>
+      <li>Je ziet eerst de vraag. Tik op je joker of 50/50 <b>vóór je antwoordt</b>. Allebei bij dezelfde vraag mag ook.</li>
     </ul>
     <h3>Bij elke speler zie je</h3>
     <div class="legend">
-      <div><span class="jt have">J</span><span>De joker is nog niet gebruikt.</span></div>
-      <div><span class="jt now">×3</span><span>De joker wordt nu ingezet.</span></div>
-      <div><span class="jt used">J</span><span>De joker is al op.</span></div>
+      <div><span class="jt have">J2</span><span>Zoveel jokers zijn er nog over.</span></div>
+      <div><span class="jt now">×3</span><span>Er wordt nu een joker ingezet.</span></div>
+      <div><span class="jt used">J</span><span>De jokers zijn op.</span></div>
+      <div><span class="jt have5">50</span><span>De 50/50 is nog over.</span></div>
     </div>
   </section>
 
