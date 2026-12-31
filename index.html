@@ -314,6 +314,9 @@ body.playing .wrap{gap:12px}
 .joker.off{opacity:.5;border-style:solid;border-color:var(--line);background:none}.joker.off .jk{filter:grayscale(1)}
 .opt.gone{visibility:hidden}
 .jt.have5{background:linear-gradient(135deg,#36e6ff,#7a8cff);color:#000;font-family:var(--body)}.jt.big.ff{font-family:var(--body);font-size:14px;margin-left:3px}.lapside .team .jt.big.ff{min-width:26px;font-size:14px;margin:0}.lapside.many .team .jt.ff{display:none}
+/* bij de uitslag: ruimte voor naam en punten */
+.lapside .team:has(.plus,.minus) :is(.jt.ff,.jt:not(.now)){display:none}
+body.hostbar .toast,body.hostbar #toast{bottom:100px}
 .joker.on{border-style:solid;border-color:var(--gold-hi);background:rgba(232,189,92,.12)}
 .jkline{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--display);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;color:var(--gold-hi)}
 @keyframes jkpulse{50%{box-shadow:0 0 22px rgba(255,78,240,.45)}}
@@ -685,6 +688,7 @@ async function togglePause(){const st=S.state;if(!S.owner&&!NET.remote)return;
   else if(pz.manual&&!pz.resumeAt)await save({...st,paused:{...pz,manual:false,resumeAt:Date.now()+3000}});}
 NET.onCmd=async(a,d)=>{
   if(a==='primary')await doPrimary();
+  else if(a==='replay'){if(replayIdx(S.state)===+d.i)await replay(+d.i);}
   else if(a==='pause')await togglePause();
   else if(a==='award'&&S.players[d.u]&&[500,1000,-250].includes(+d.p))await award(d.u,+d.p);
   else if(a==='end'&&S.state)await save({...S.state,phase:'end'});
@@ -708,7 +712,7 @@ function renderRemote(){
   if(st.paused)h+=`<p class="notice">Spel gepauzeerd.</p>`;
   if(st.phase==='task')h+=taskTiles(st,'rcaward');
   if(st.phase==='lobby')h+=`<p style="margin:0">${playerIds().length} speler(s) aangemeld.</p>`;
-  h+=`<div class="row"><button class="btn ghost sm" data-act="rclobby">Wachtscherm</button><button class="btn ghost sm" data-act="rcend">Eindstand</button></div></div>`;
+  h+=`<div class="row"><button class="btn ghost sm" data-act="rclobby">Wachtscherm</button><button class="btn ghost sm" data-act="rcend">Eindstand</button>${replayBtn('rcreplay')}</div></div>`;
   const label=primaryAction()?.label||(st.phase==='lobby'?'Start volgende vraag':st.phase==='open'?'Stop en toon antwoord':st.phase==='task'?'Opdracht afronden':st.phase==='reveal'?'Volgende':st.phase==='end'?'Avondklassement tonen':'Volgende');
   h+=`<div class="actionbar"><div class="abin"><button class="btn big" data-act="rcprimary">${label}</button>${st.phase==='open'?`<button class="btn ghost" data-act="rcpause">${st.paused?.manual&&!st.paused.resumeAt?'Hervat':'Pauze'}</button>`:''}<span class="abinfo"><span class="netstat ${NET.status==='online'?'':'off'}"><i></i><span>${NET.status==='online'?'Verbonden met de spelleider':'Verbinden…'}</span></span></span></div></div>`;
   app.innerHTML=h;
@@ -1308,6 +1312,7 @@ function actionBar(){
     <button class="btn big" data-act="primary" ${pa?'':'disabled'}>${pa?esc(pa.label):'Even wachten'}</button>
     ${canPause?`<button class="btn ghost" data-act="pause">${pz&&pz.manual&&!pz.resumeAt?'Hervat':'Pauze'}</button>`:''}
     <span class="abinfo"><span class="kbd">spatie</span> ${pa?'volgende stap':''}${canPause?' · <span class="kbd">P</span> pauze':''}<br>${window.NET?`<span class="netstat ${NET.status==='online'?'':'off'}"><i></i><span>${NET.status==='online'?`Online · ${NET.peers} verbonden`:'Verbinden met de server…'}</span></span>`:''}</span>
+    ${replayBtn('replay')}
     ${S.view==='tv'?`<span class="abtools"><button class="btn sm ghost" data-act="fs">Volledig scherm</button><button class="btn sm ghost" data-act="view" data-v="regie">Regie</button></span>`:''}
   </div></div>`;
 }
@@ -1343,6 +1348,31 @@ function runBots(seq,it){
     const c=Math.random()<.65?it.correct:Math.floor(Math.random()*it.options.length);
     setTimeout(()=>{if(S.state?.seq===seq&&S.state.phase==='open')S.db.doc('answers/'+id).set({seq,c,ms,s:[0,10,25][Math.floor(Math.random()*3)]}).catch(()=>{});},ms);});
 }
+/* vorige vraag opnieuw: vóór elke vraag bewaart de laptop de stand, zodat punten, jokers en 50/50 terug kunnen */
+const UNDO={get(){try{return JSON.parse(localStorage.getItem('okq-undo'))||[];}catch(e){return UNDO.mem||[];}},set(v){UNDO.mem=v;try{localStorage.setItem('okq-undo',JSON.stringify(v));}catch(e){}}};
+const UNDOKEYS=['scores','streak','corr','qcount','jokers','fifty','leader','done'];
+function replayIdx(st){
+  if(!st||!S.bank)return null;const i=['open','clip','task'].includes(st.phase)?st.prev:(st.done||[]).includes(st.idx)?st.idx:null;
+  return i==null||!S.bank.items[i]?null:i;
+}
+async function replay(i){
+  if(offlinePlayers().length){toast('Wacht tot iedereen weer verbonden is, of kies Toch doorgaan.');return;}
+  const st=S.state,u=UNDO.get();const k=u.findLastIndex(x=>x.idx===i);if(S.revealing||replayIdx(st)!==i)return;
+  if(k<0){toast('Deze vraag kan niet opnieuw.');return;}
+  S.autoNext=null;UNDO.set(u.slice(0,k));const back={};UNDOKEYS.forEach(x=>back[x]=u[k].snap[x]);
+  S.state={...st,...back,phase:'lobby',reveal:null,paused:null};
+  await release(i);
+}
+function replayBtn(act){
+  const i=replayIdx(S.state);if(i==null)return '';const arm=S.replayArm?.i===i&&S.replayArm.t>Date.now();
+  return `<button class="btn sm ${arm?'r':'ghost'}" data-act="${act}">${arm?'Zeker? Tik nogmaals':'Vraag '+pageNo(i)+' opnieuw'}</button>`;
+}
+/* eerste tik vraagt om bevestiging, want de punten van die vraag vervallen */
+function replayTap(){
+  const i=replayIdx(S.state);if(i==null)return null;
+  if(S.replayArm?.i===i&&S.replayArm.t>Date.now()){S.replayArm=null;return i;}
+  S.replayArm={i,t:Date.now()+5000};S.autoNext=null;toast('De punten van vraag '+pageNo(i)+' vervallen. Jokers en 50/50 van die vraag komen terug.');render();setTimeout(render,5100);return null;
+}
 async function release(i,noClip){
   S.autoNext=null;
   const it=S.bank?.items?.[i];if(!it)return;const st=S.state;
@@ -1351,9 +1381,11 @@ async function release(i,noClip){
   if(helpEligible({q})&&!later(helpEligible))q.lastHelp=true;
   if(jokerEligible({q})&&!later(jokerEligible))q.lastJoker=true;
   S.controller=true;
+  let prev=st.prev??null;
+  if(!(st.phase==='clip'&&st.idx===i)){const u=UNDO.get();const snap={};UNDOKEYS.forEach(x=>snap[x]=st[x]);prev=u.at(-1)&&(st.done||[]).includes(u.at(-1).idx)?u.at(-1).idx:null;UNDO.set([...u,{idx:i,snap}].slice(-12));}
   /* de vraag zelf gaat pas na het filmpje naar de telefoons */
-  if(it.clip&&!noClip){await save({...st,phase:'clip',idx:i,seq:(st.seq||0)+1,q:{type:it.type,round:it.round,text:'',options:[],limit:q.limit,mult:q.mult,task:false,test:q.test,cat:''},paused:null,reveal:null});return;}
-  await save({...st,phase:it.type==='task'?'task':'open',idx:i,seq:(st.seq||0)+1,q,openedAt:Date.now(),pausedTotal:0,paused:null,reveal:it.type==='task'?{gain:{}}:null});
+  if(it.clip&&!noClip){await save({...st,prev,phase:'clip',idx:i,seq:(st.seq||0)+1,q:{type:it.type,round:it.round,text:'',options:[],limit:q.limit,mult:q.mult,task:false,test:q.test,cat:''},paused:null,reveal:null});return;}
+  await save({...st,prev,phase:it.type==='task'?'task':'open',idx:i,seq:(st.seq||0)+1,q,openedAt:Date.now(),pausedTotal:0,paused:null,reveal:it.type==='task'?{gain:{}}:null});
   runBots(S.state.seq,it);
 }
 async function reveal(){
@@ -1422,8 +1454,9 @@ document.addEventListener('click',async e=>{
   else if(a==='pause'){if(typeof togglePause==='function')await togglePause();}
   else if(a==='beheer'){e.preventDefault();S.beheerOpen=!S.beheerOpen;render();}
   else if(a==='fulllist'){S.fullList=!S.fullList;render();}
+  else if(a==='replay'){const i=replayTap();if(i!=null)await replay(i);}
   else if(a==='pauseauto'){S.autoNext=null;render();}
-  else if(a==='newgame'){if(S.newArm>Date.now()){NET.newGame();}else{S.newArm=Date.now()+4000;render();setTimeout(render,4100);}}
+  else if(a==='newgame'){if(S.newArm>Date.now()){UNDO.set([]);NET.newGame();}else{S.newArm=Date.now()+4000;render();setTimeout(render,4100);}}
   else if(a==='tvwin'){const w=window.open(NET.tvUrl(),'okq-tv','popup=yes,width=1280,height=720');if(!w)toast('Je browser blokkeert het venster. Sta pop-ups toe voor deze site.');}
   else if(a==='fs'){try{await document.documentElement.requestFullscreen();}catch(err){toast('Druk op F11 voor volledig scherm.');}render();}
   else if(a==='botson'){await addBots();}
@@ -1452,6 +1485,7 @@ document.addEventListener('click',async e=>{
   else if(a==='ignoreoff'){offlinePlayers().forEach(id=>S.ignore.add(id));await presence();}
   else if(a==='unlock'){}
   else if(a==='rcprimary'){if(!NET.cmd('primary'))toast('Geen verbinding met de spelleider.');else toast('Verstuurd');}
+  else if(a==='rcreplay'){const i=replayTap();if(i!=null){if(!NET.cmd('replay',{i}))toast('Geen verbinding met de spelleider.');else toast('Verstuurd');}}
   else if(a==='rcpause'){NET.cmd('pause');}
   else if(a==='rcaward'){NET.cmd('award',{u:b.dataset.u,p:+b.dataset.p});toast('Punten verstuurd');}
   else if(a==='rclobby'){NET.cmd('lobby');}
@@ -1465,7 +1499,7 @@ document.addEventListener('click',async e=>{
     if(S.delArm===u){S.delArm=null;try{await S.db.doc('players/'+u).delete();}catch(err){toast('Verwijderen mislukt.');}
       const sc={...(st.scores||{})};delete sc[u];await save({...st,scores:sc});}
     else{S.delArm=u;render();setTimeout(()=>{if(S.delArm===u){S.delArm=null;render();}},4000);}}
-  else if(a==='reset'){if(S.resetArm>Date.now()){S.resetArm=0;await save({...st,phase:'lobby',scores:{},streak:{},corr:{},qcount:0,jokers:{},fifty:{},leader:null,reveal:null,done:[],idx:-1});}
+  else if(a==='reset'){if(S.resetArm>Date.now()){S.resetArm=0;UNDO.set([]);await save({...st,phase:'lobby',scores:{},streak:{},corr:{},qcount:0,jokers:{},fifty:{},prev:null,leader:null,reveal:null,done:[],idx:-1});}
     else{S.resetArm=Date.now()+4000;render();setTimeout(render,4100);}}
 });
 
