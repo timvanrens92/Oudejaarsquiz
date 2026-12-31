@@ -448,6 +448,9 @@ body.hostcompact .masthead h1{font-size:clamp(22px,3vw,34px)}
     <p class="searching">Even laden…</p>
   </main>
 </div>
+<!-- buiten #app: het scherm ververst als iemand anders binnenkomt, en dan mag een open camera zijn foto niet kwijtraken -->
+<input type="file" id="cam" accept="image/*" capture="user" hidden>
+<input type="file" id="gal" accept="image/*" hidden>
 <canvas id="fx"></canvas>
 <div id="toast" class="toast" hidden></div>
 <div id="netbar" class="netbar" hidden></div>
@@ -794,7 +797,7 @@ function render(){
   if(!S.state){app.innerHTML=`<div class="panel"><h2>Nog even geduld</h2><p>De spelleider zet de quiz klaar. Deze pagina ververst vanzelf.</p></div>`;return;}
   const me=S.players[S.uid];
   if(!me||S.editing){renderJoin(me);return;}
-  if(!me.photo||S.retake){renderSelfie(me);return;}
+  if((!me.photo&&!noPhoto())||S.retake){renderSelfie(me);return;}
   if(tutOpen()){fx(false);renderTut();return;}
   app.innerHTML=renderPublic(false);
   fx(S.state.phase==='end');
@@ -909,6 +912,7 @@ function renderNoAccess(){
 const FILTERS=[['goud','Goud'],['pop','00s-pop'],['glam','Glamour'],['orig','Origineel']];
 const PROPS=[['bril','2027-bril'],['snor','Snor'],['kroon','Kroon'],['hoed','Feesthoed'],['confetti','Confetti']];
 S.fx={f:'goud',props:['bril','confetti']};S.tap=null;S.detect='';
+const noPhoto=()=>{try{return S.noPhoto||localStorage.getItem('okq-zonderfoto')===S.uid;}catch(e){return !!S.noPhoto;}};
 function renderSelfie(me){
   const prev=S.tap?S.tapPreview:(S.shot||me.photo);
   const hint=S.tap?`<p class="tapnote">Tik op je <b>${S.tap.length?'andere oog':'eerste oog'}</b> op de foto.</p>`
@@ -916,17 +920,17 @@ function renderSelfie(me){
   app.innerHTML=`<div class="panel selfie">
     <span class="label">Stap 2 van 2</span><h2>Tijd voor je feestportret, ${esc(me.name)}</h2>
     <p style="margin:0">Je portret komt de hele avond in beeld. Trek een gekke bek en kies je extra's.</p>
-    <div class="shot ${S.tap?'tapping':''}">${prev?`<img src="${esc(prev)}" alt="Jouw feestportret" id="shotimg">`:`<span>Nog geen foto</span>`}</div>
+    <div class="shot ${S.tap?'tapping':''}">${prev?`<img src="${esc(prev)}" alt="Jouw feestportret" id="shotimg">`:`<span>${S.detect==='busy'?'Foto wordt geladen…':'Nog geen foto'}</span>`}</div>
     ${hint}
-    <input type="file" id="cam" accept="image/*" capture="user" hidden>
     ${S.raw&&!S.tap?`<div class="fxpick"><span class="label">Filter</span><div class="chips">${FILTERS.map(([k,l])=>`<button class="chip ${S.fx.f===k?'on':''}" data-act="fxf" data-k="${k}">${l}</button>`).join('')}</div>
       <span class="label">Extra's</span><div class="chips">${PROPS.map(([k,l])=>`<button class="chip ${S.fx.props.includes(k)?'on':''}" data-act="fxp" data-k="${k}">${l}</button>`).join('')}</div></div>`:''}
     <div class="row" style="justify-content:center">
       <label class="btn ${prev?'ghost':''}" for="cam">${prev?'Nieuwe foto':'Maak je selfie'}</label>
+      ${S.tap?'':`<label class="btn ghost" for="gal">Kies uit galerij</label>`}
       ${S.shot&&!S.tap?`<button class="btn" data-act="usephoto">Deze is goed</button>`:''}
       ${S.tap?`<button class="btn ghost" data-act="tapcancel">Annuleren</button>`:''}
       ${me.photo&&!S.shot?`<button class="btn ghost" data-act="canceledit">Annuleren</button>`:''}
-    </div></div>`;
+    </div>${me.photo||S.tap?'':'<button class="linkbtn" style="padding:10px" data-act="nophoto">Lukt het niet? Ga verder zonder foto</button>'}</div>`;
 }
 /* ---------- gezicht zoeken (Google MediaPipe, laadt alleen bij de selfie) ---------- */
 let faceDet=null;
@@ -940,7 +944,7 @@ async function getDetector(){
 }
 function withTimeout(p,ms){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);}
 async function findFace(cv){
-  try{const det=await withTimeout(getDetector(),15000);const r=det.detect(cv);const d=r&&r.detections&&r.detections[0];if(!d)return null;
+  try{const det=await withTimeout(getDetector(),6000);const r=det.detect(cv);const d=r&&r.detections&&r.detections[0];if(!d)return null;
     const W=cv.width,H=cv.height,k=d.keypoints||[];
     if(k.length<4)return null;
     const P=i=>({x:k[i].x*W,y:k[i].y*H});
@@ -1038,8 +1042,9 @@ async function recompose(){try{S.shot=await compose();}catch(e){S.shot=null;}ren
 function tapPreview(){const n=360,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.drawImage(S.raw,0,0);
   x.fillStyle='#ffe41f';x.strokeStyle='#000';x.lineWidth=2;for(const p of S.tap){x.beginPath();x.arc(p.x,p.y,7,0,7);x.fill();x.stroke();}return c.toDataURL('image/jpeg',.85);}
 document.addEventListener('change',async e=>{
-  if(e.target.id!=='cam'||!e.target.files?.[0])return;
-  try{S.tap=null;S.raw=await loadRaw(e.target.files[0]);await recompose();}catch(err){S.detect='';toast('Deze foto lukt niet. Probeer het nog een keer.');render();}
+  if(!['cam','gal'].includes(e.target.id)||!e.target.files?.[0])return;
+  const file=e.target.files[0];S.detect='busy';render();
+  try{S.tap=null;S.raw=await loadRaw(file);e.target.value='';await recompose();}catch(err){e.target.value='';S.detect='';toast('Deze foto lukt niet. Probeer een andere foto, of ga verder zonder.');render();}
 });
 document.addEventListener('click',async ev=>{
   if(ev.target.id!=='shotimg'||!S.tap||!S.raw)return;
@@ -1071,7 +1076,9 @@ function renderTut(){
     <button class="btn" data-act="tutnext">${n<2?'Verder':'Ik snap het'}</button>${n<2?'<button class="linkbtn" data-act="tutskip">Overslaan</button>':''}</div>`;
 }
 function renderJoin(me){
-  app.innerHTML=`<form class="panel" id="joinform">
+  /* niet opnieuw tekenen terwijl iemand zijn naam typt */
+  if($('#joinform')?.dataset.m===String(!!me))return;
+  app.innerHTML=`<form class="panel" id="joinform" data-m="${!!me}">
     <h2>${me?'Naam wijzigen':'Welkom bij de quiz'}</h2>
     <label class="label" for="nm">Wat is je naam?</label>
     <input type="text" id="nm" maxlength="20" autocomplete="given-name" value="${esc(me?.name||'')}" placeholder="bijv. Sanne" required>
@@ -1477,6 +1484,7 @@ document.addEventListener('click',async e=>{
     try{await S.db.doc('joker/'+S.uid).set({seq:st.seq});}catch(err){S.jokerPending=null;toast('Joker niet verstuurd. Tik nog een keer.');render();}
     setTimeout(()=>{if(S.jokerPending===st.seq&&!jokerOn(S.state,S.uid)){S.jokerPending=null;toast('Joker kon niet worden ingezet.');render();}},5000);}
   else if(a==='edit'){S.editing=true;render();}
+  else if(a==='nophoto'){S.noPhoto=true;S.retake=false;S.shot=null;S.raw=null;try{localStorage.setItem('okq-zonderfoto',S.uid);}catch(e){}render();}
   else if(a==='retake'){S.retake=true;S.shot=null;S.raw=null;render();}
   else if(a==='canceledit'){S.editing=false;S.retake=false;S.shot=null;render();}
   else if(a==='tapeyes'){S.tap=[];S.tapPreview=tapPreview();render();}
