@@ -327,6 +327,7 @@ body.hostbar .toast,body.hostbar #toast{bottom:100px}
 .abinfo{font-size:12px;color:var(--dim);line-height:1.6}
 .kbd{display:inline-block;border:1px solid var(--line);border-radius:3px;padding:0 5px;font-size:11px;color:var(--fg)}
 body.hostbar .wrap{padding-bottom:130px}
+.actionbar.rc{background:#0a070d;border-top:1px solid var(--line);padding-top:12px}.actionbar.rc .btn.big{max-width:none;padding-inline:14px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .ptile{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .ptap{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:4px;color:var(--fg);cursor:pointer;font-family:var(--read);font-weight:700;font-size:18px}
@@ -693,6 +694,7 @@ async function togglePause(){const st=S.state;if(!S.owner&&!NET.remote)return;
   else if(pz.manual&&!pz.resumeAt)await save({...st,paused:{...pz,manual:false,resumeAt:Date.now()+3000}});}
 NET.onCmd=async(a,d)=>{
   if(a==='primary')await doPrimary();
+  else if(a==='next')await nextCmd(d);
   else if(a==='replay'){if(replayIdx(S.state)===+d.i)await replay(+d.i);}
   else if(a==='pause')await togglePause();
   else if(a==='award'&&S.players[d.u])await award(d.u);
@@ -718,16 +720,23 @@ function renderRemote(){
   if(st.phase==='task')h+=taskTiles(st,'rcaward');
   if(st.phase==='lobby')h+=`<p style="margin:0">${playerIds().length} speler(s) aangemeld.</p>`;
   h+=`<div class="row"><button class="btn ghost sm" data-act="rclobby">Wachtscherm</button><button class="btn ghost sm" data-act="rcend">Eindstand</button>${replayBtn('rcreplay')}</div></div>`;
-  const label=primaryAction()?.label||(st.phase==='lobby'?'Start volgende vraag':st.phase==='open'?'Stop en toon antwoord':st.phase==='task'?'Opdracht afronden':st.phase==='reveal'?'Volgende':st.phase==='end'?'Avondklassement tonen':'Volgende');
-  h+=`<div class="actionbar"><div class="abin"><button class="btn big" data-act="rcprimary">${label}</button>${st.phase==='open'?`<button class="btn ghost" data-act="rcpause">${st.paused?.manual&&!st.paused.resumeAt?'Hervat':'Pauze'}</button>`:''}<span class="abinfo"><span class="netstat ${NET.status==='online'?'':'off'}"><i></i><span>${NET.status==='online'?'Verbonden met de spelleider':'Verbinden…'}</span></span></span></div></div>`;
+  const busy=['open','clip','task'].includes(st.phase),ni=upIdx(st),off=st.off?.seq===st.seq?st.off.ids:null;
+  const arm=S.nextArm?.k===st.seq+st.phase&&S.nextArm.t>Date.now();
+  const next=ni==null?'':`<button class="btn big ${arm?'r':busy&&!off?'ghost':''}" data-act="rcnext">${off?'Toch doorgaan':arm?'Zeker? Tik nogmaals':!st.done?.length&&st.phase==='lobby'?'Start vraag '+pageNo(ni):'Volgende vraag: '+pageNo(ni)}</button>`;
+  const main=busy||ni==null||!next?`<button class="btn big" data-act="rcprimary">${primaryAction()?.label||'Verder'}</button>`:'';
+  h+=`<div class="actionbar rc">${off?`<p class="notice" style="margin:0 0 10px">Geen verbinding met ${off.map(id=>esc(pname(id))).join(', ')}.</p>`:''}<div class="abin">${main}${next}${st.phase==='open'?`<button class="btn ghost" data-act="rcpause">${st.paused?.manual&&!st.paused.resumeAt?'Hervat':'Pauze'}</button>`:''}<span class="abinfo"><span class="netstat ${NET.status==='online'?'':'off'}"><i></i><span>${NET.status==='online'?'Verbonden met de spelleider':'Verbinden…'}</span></span></span></div></div>`;
   app.innerHTML=h;
+  /* ruimte onder de pagina, zodat niets achter de balk verdwijnt */
+  $('#wrap').style.paddingBottom=(app.querySelector('.actionbar')?.offsetHeight||130)+16+'px';
 }
 function offlinePlayers(){if(!S.owner)return[];const on=NET.onlinePids();return playerIds().filter(id=>!id.startsWith('test-')&&!on.has(id)&&!S.ignore.has(id));}
 let presBusy=false;
-async function presence(){const st=S.state;if(!S.owner||!st||presBusy)return;
+async function presence(){let st=S.state;if(!S.owner||!st||presBusy)return;
   const on=NET.onlinePids();for(const id of [...S.ignore])if(on.has(id))S.ignore.delete(id);
   const off=offlinePlayers();presBusy=true;
   try{
+    /* iedereen terug: de melding op de afstandsbediening mag weg */
+    if(st.off&&!off.length){await save({...st,off:null});st=S.state;}
     if(st.phase==='open'){
       if(off.length&&(!st.paused||st.paused.resumeAt))await save({...st,paused:{at:st.paused?st.paused.at:Date.now(),who:off}});
       else if(st.paused&&!st.paused.resumeAt&&!off.length&&!st.paused.manual)await save({...st,paused:{...st.paused,who:[],resumeAt:Date.now()+3000}});
@@ -1375,6 +1384,25 @@ async function replay(i){
   S.state={...st,...back,phase:'lobby',reveal:null,paused:null};
   await release(i);
 }
+/* afstandsbediening: volgende vraag, ook als er nog een vraag, filmpje of opdracht loopt */
+async function nextCmd(d){
+  if(!S.state||!S.bank||+d.seq!==S.state.seq||S.revealing||S.nexting)return;S.nexting=true;
+  try{
+    if(d.force){offlinePlayers().forEach(id=>S.ignore.add(id));await presence();}
+    const off=offlinePlayers();let st=S.state;
+    if(off.length){await save({...st,off:{seq:st.seq,ids:off}});return;}
+    if(st.phase==='open'){S.controller=true;await reveal();}
+    else if(st.phase==='task')await taskDone();
+    else if(st.phase==='clip')S.state={...st,done:[...new Set([...(st.done||[]),st.idx])]};
+    S.autoNext=null;const ni=nextIdx();
+    if(ni<S.bank.items.length)await release(ni);else await save({...S.state,phase:'end'});
+  }finally{S.nexting=false;}
+}
+/* welke vraag komt er na deze? null = geen vragen meer */
+function upIdx(st){
+  const bank=S.bank.items,done=st.done||[],busy=['open','clip','task'].includes(st.phase);if(!busy){const i=nextIdx();return i<bank.length?i:null;}
+  let i=bank.findIndex((_,k)=>k>st.idx&&!done.includes(k));if(i<0)i=bank.findIndex((_,k)=>k!==st.idx&&!done.includes(k));return i<0?null:i;
+}
 function replayBtn(act){
   const i=replayIdx(S.state);if(i==null)return '';const arm=S.replayArm?.i===i&&S.replayArm.t>Date.now();
   return `<button class="btn sm ${arm?'r':'ghost'}" data-act="${act}">${arm?'Zeker? Tik nogmaals':'Vraag '+pageNo(i)+' opnieuw'}</button>`;
@@ -1387,7 +1415,7 @@ function replayTap(){
 }
 async function release(i,noClip){
   S.autoNext=null;
-  const it=S.bank?.items?.[i];if(!it)return;const st=S.state;
+  const it=S.bank?.items?.[i];if(!it)return;const st={...S.state,off:null};
   const q={type:it.type,round:it.round,text:it.text,options:it.options||[],limit:limitOf(it),mult:it.mult||1,task:it.type==='task',test:!!it.test,cat:it.cat||''};
   const later=f=>S.bank.items.slice(i+1).some(x=>x.round!==it.round&&f({q:{...x,task:x.type==='task'}}));
   if(helpEligible({q})&&!later(helpEligible))q.lastHelp=true;
@@ -1503,6 +1531,11 @@ document.addEventListener('click',async e=>{
   else if(a==='unlock'){}
   else if(a==='rcprimary'){if(!NET.cmd('primary'))toast('Geen verbinding met de spelleider.');else toast('Verstuurd');}
   else if(a==='rcreplay'){const i=replayTap();if(i!=null){if(!NET.cmd('replay',{i}))toast('Geen verbinding met de spelleider.');else toast('Verstuurd');}}
+  else if(a==='rcnext'){
+    const k=st.seq+st.phase,busy=['open','clip','task'].includes(st.phase),force=st.off?.seq===st.seq;
+    /* loopt er nog iets, dan eerst bevestigen: de vraag stopt meteen */
+    if(busy&&!force&&!(S.nextArm?.k===k&&S.nextArm.t>Date.now())){S.nextArm={k,t:Date.now()+5000};render();setTimeout(render,5100);return;}
+    S.nextArm=null;if(!NET.cmd('next',{seq:st.seq,force}))toast('Geen verbinding met de spelleider.');render();}
   else if(a==='rcpause'){NET.cmd('pause');}
   else if(a==='rcaward'){if(!NET.cmd('award',{u:b.dataset.u}))toast('Geen verbinding met de spelleider.');}
   else if(a==='rclobby'){NET.cmd('lobby');}
@@ -1611,7 +1644,7 @@ function celebrate(){
   const st=S.state;if(!st)return;
   const tv=(S.owner&&S.view==='tv')||NET.tv;const player=!S.owner&&S.uid&&S.players[S.uid]&&!S.editing;
   FW.ambient(st.phase==='lobby'&&(tv||player));
-  if(st.phase==='reveal'&&st.reveal?.leaderChange&&st.seq!==celebLead&&(tv||player)){celebLead=st.seq;setTimeout(()=>showLeader(st.reveal.leaderChange),1600);}
+  if(st.phase==='reveal'&&st.reveal?.leaderChange&&st.seq!==celebLead&&(tv||player)){celebLead=st.seq;setTimeout(()=>{if(S.state?.seq===st.seq)showLeader(st.reveal.leaderChange);},1600);}
   if(st.phase==='reveal'&&st.seq!==celebSeq){
     celebSeq=st.seq;
     if(tv&&st.q&&!st.q.task)FW.show(5);
